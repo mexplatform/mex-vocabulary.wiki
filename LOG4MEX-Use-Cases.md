@@ -20,7 +20,7 @@ Following, we introduce some use cases which have been benefiting from its usage
 
 Figure above depicts an excerpt of code for the generated metadata file. Researchers are able to intuitively understand and absorb the relation of the variables existing along experiment configurations.
 
-**Give me all algorithm which were measured by F-measure.**
+**Give me all algorithms which were measured by F-measure.**
 
     PREFIX  mexcore:  <http://mex.aksw.org/mex-core#>
     PREFIX  mexperf:  <http://mex.aksw.org/mex-perf#>
@@ -577,6 +577,39 @@ The configuration of the SML-Bench framework is done using elements from <a href
 A [query](http://mex.aksw.org/mex-core#Execution) that collects [results](http://mex.aksw.org/mex-perf#ExecutionPerformance) from more than one data sources is called **federated query**. The engines that allow executing federated queries are called **federated engines**. In SPARQL endpoint [federation engines evaluation](http://mex.aksw.org/mex-core#Experiment), the [query runtime](http://mex.aksw.org/mex-core#endsAt) is the central [performance measure](http://mex.aksw.org/mex-perf#PerformanceMeasure). In addition, the number of data sources selected, the source selection time, the number of intermediate results, the [precision](http://mex.aksw.org/mex-perf#precision) and [recall](http://mex.aksw.org/mex-perf#recall) are also important measures to pinpoint the limitations of the **federated engines**. 
 
 We have two type of configurations to run the experiments: 1) we specify the specification ([RAM](http://mex.aksw.org/mex-core#memory), [Hard disk](http://mex.aksw.org/mex-core#hdType), [Processor](http://mex.aksw.org/mex-core#cpu), etc..) of all the machines running the SPARQL endpoints, 2) the specification of the machine running the **federation engines**. In this use case, we exported the [LargeRDFBench] (https://github.com/AKSW/largerdfbench) results in to ``mex`` machine readable format. The selected **federated engines** can be directly compared using simple SPARQL queries over ``mex`` results, optimizing the results analysis process.
+
+### Resource2Vec
+***
+[Resource2Vec](https://github.com/AKSW/Resource2Vec) is a provider of knowledge graph embeddings of RDF datasets. The service comes with a self-contained RESTful API, which can be used online or deployed on a local machine. Given an RDF dataset and a configuration (e.g., desired rank of the output), the backend software transforms the original triple-based into a feature-based dataset in ARFF format and publishes it on [OpenML](http://www.openml.org), a portal for collaborative machine learning backed by a strong, active community.
+**Resource2Vec** uses the ``mex`` vocabulary to describe the datasets containing embeddings.
+
+The following is an excerpt of a JSON-LD specification of a **Resource2Vec** dataset.
+
+```json
+  {
+    "@id" : "this:MC0_MEX_EXEC_D1_1",
+    "@type" : [ "mexperf:StatisticalMeasure", "prov:Entity" ],
+    "mexperf:processingTime" : 3245,
+    "wasInformedBy" : "this:EXECC0_MEX_EXEC_D1"
+  }, {
+    "@id" : "this:PAR1",
+    "@type" : [ "mexcore:HyperParameter", "prov:Entity" ],
+    "identifier" : "rank",
+    "value" : "2"
+  }, {
+    "@id" : "this:rescal",
+    "@type" : [ "mexalgo:Algorithm", "prov:Entity" ],
+    "hasParameterCollection" : "this:PAR1",
+    "identifier" : "algorithm1",
+    "hasAlgorithmClass" : "mexalgo:TensorFactorization"
+  }, {
+    "@id" : "this:application",
+    "@type" : [ "mexcore:ApplicationContext", "prov:Organization", "prov:Person", "prov:Agent" ],
+    "dateCopyrighted" : "2016.05.01 01:31:54 CEST",
+    "givenName" : "Tommaso Soru",
+    "mbox" : "tsoru@informatik.uni-leipzig.de"
+  },
+```
 
 ### WASOTA
 ***
