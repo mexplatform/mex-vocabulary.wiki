@@ -569,8 +569,60 @@ The generation of RDF data describing a benchmark run is established by LOG4MEX 
 As an alternative to a (flat) configuration file, an existing MEX benchmark description can be used to configure SML-Bench.
 A MEX description of a benchmark run comprises the specification of the assessed tools, their configured parameters and the algorithms they are based on using the <a href="http://mex.aksw.org/mex-algo#">mex-algo vocabulary</a>.
 The configuration of the SML-Bench framework is done using elements from <a href="http://mex.aksw.org/mex-core#">mex-core</a> which describe aspects like the overall maximum execution time, the positive and negative examples used, the actual dataset and the utilized hardware.
-<a href="http://mex.aksw.org/mex-perf#">mex-perf</a> was used to express the actual benchmarking results, e.g. the accuracy, F-score values achieved by the benchmarked inductive learning systems, as well as possible failures, e.g. due to timeouts.
+<a href="http://mex.aksw.org/mex-perf#">mex-perf</a> was used to express the actual benchmarking results, e.g. the accuracy, F-score values achieved by the benchmarked inductive learning systems, as well as possible failures, e.g. due to timeouts. Following, we highlight an excerpt of SML integrated with LOG4MEX.
 </p>
+
+```java 
+...
+Configuration res = log.getValidationResults(scenarioSystem, fold);
+
+		if (res.containsKey(BenchmarkLog.tp) &&
+				res.containsKey(BenchmarkLog.fp) &&
+				res.containsKey(BenchmarkLog.tn) &&
+				res.containsKey(BenchmarkLog.fn)) {
+
+			int tp = res.getInt(BenchmarkLog.tp);
+			int fp = res.getInt(BenchmarkLog.fp);
+			int tn = res.getInt(BenchmarkLog.tn);
+			int fn = res.getInt(BenchmarkLog.fn);
+			mex.Configuration(conf).Execution(exec).addPerformance(
+					EnumMeasures.TRUEPOSITIVE, tp);
+			mex.Configuration(conf).Execution(exec).addPerformance(
+					EnumMeasures.FALSEPOSITIVE, fp);
+			mex.Configuration(conf).Execution(exec).addPerformance(
+					EnumMeasures.TRUENEGATIVE, tn);
+			mex.Configuration(conf).Execution(exec).addPerformance(
+					EnumMeasures.FALSENEGATIVE, fn);
+
+
+			// ----------------- accuracy -----------------
+			double sum = (tp + fp + tn + fn);
+			if (sum != 0) {
+				double acc = (tp + tn) / sum;
+				mex.Configuration(conf).Execution(exec).addPerformance(
+						EnumMeasures.ACCURACY, acc);
+			}
+
+			// ----------------- F-score ------------------
+			double prec_denom = tp + fp;
+			double rec_denom = tp + fn;
+
+			if (prec_denom != 0 && rec_denom != 0) {
+				double precision = tp / (prec_denom);
+				double recall = tp /rec_denom;
+
+				if ((precision + recall) > 0) {
+					double fscore = 2 * ((precision * recall) / (precision + recall));
+
+					mex.Configuration(conf).Execution(exec).addPerformance(
+							EnumMeasures.F1MEASURE, fscore);
+				}
+			}
+		} else {
+			mex.Configuration(conf).Execution(exec).addPerformance(EnumMeasures.ERROR, -1);
+		}
+...
+```
 
 ### Federated Query Engines
 ***
